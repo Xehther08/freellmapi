@@ -95,10 +95,12 @@ def D1():  # stuck
         for sd,s in(('L',1),('R',-1)): hold(h,sd,p+V((s*(.055*sa+.075),.085,.030)),pole=(s,.4,-.5),fingers=(-s*.35,-.80,.35),palm=(-s*.95,-.15,-.1));h.curl(sd,22,20)
         h.expr({'angry':1.0},mouth_retraction=.7,mouth_parling=.8,eye_closure=.35+.25*e,nose_compression=.5);h.apply();u=t/D;f=face_at(h);shotcam(c,(lr(.10,-.05,u),lr(-.80,-.70,u),1.26),(0,.25,lr(1.06,1.08,u)),t,45,f,1.0,lr(2,-1,u)+math.sin(t*11)*.4,77)
     return up,D
+def pinch(h,sd='R'):  # world point between the tips of thumb and index finger (call after h.apply)
+    M=h.rig.rotation_euler.to_matrix();tip=lambda b:(lambda q,p:V(p)+q@(h.T[b]-h.H[b]))(*h.fk(b));a,b=[V(h.rig.location)+M@tip(f'finger{i}-3.{sd}') for i in(1,2)];return (a+b)/2,a,b
 def D2():  # go on, try it
     room();h=make('guy');h.rig.location=(0,.64,-.42);chair((0,.80,0));o=note(white_tex(),.21,.297,bend=.006);c=cam((0,-1,1.4),(0,.3,1.1),40,.6,2.2);D=1.25
     def up(t):
-        h.reset();sit(h);k=sm(t/.35);h.spine(8+6*k,0,0);h.head(-1,5*k,-6);h.look(0,2);w=V((-.12,.14,.98)).lerp(V((-.085,-.07,1.00)),k);hold(h,'R',w,pole=(-1,.4,-.7),fingers=(.45,-.9,-.10),palm=(.45,.1,-.9));h.curl('R',22,22);o.location=w+V((.105,-.120,-.012));o.rotation_euler=(rad(28),rad(-4),rad(-8));hold(h,'L',(.22,.20,DZ+.05),pole=(1,.5,-.5),fingers=(-.8,-.6,-.05),palm=(0,0,-1));h.curl('L',18,10);h.expr({'smile':1.0},eyebrows_up=.6*k,mouth_open=.12*talk(t,0,1.0));h.apply();u=t/D;f=face_at(h);shotcam(c,(lr(.10,.04,u),-.92,1.30),(.015,.2,1.15),t,45,f,.7,lr(-1,1,u),78)
+        h.reset();sit(h);k=sm(t/.35);h.spine(8+6*k,0,0);h.head(-1,5*k,-6);h.look(0,2);w=V((-.13,.20,.99)).lerp(V((-.095,.06,1.01)),k);hold(h,'R',w,pole=(-1,.4,-.7),fingers=(.28,-.95,-.12),palm=(.80,.2,-.25));h.curl('R',24,58,each=(26,40,48,56));hold(h,'L',(.22,.20,DZ+.05),pole=(1,.5,-.5),fingers=(-.8,-.6,-.05),palm=(0,0,-1));h.curl('L',18,10);h.expr({'smile':1.0},eyebrows_up=.6*k,mouth_open=.12*talk(t,0,1.0));h.apply();P,_,_=pinch(h);o.rotation_euler=(rad(24),0,rad(-4));o.location=P+o.rotation_euler.to_matrix()@V((.045,-.134,0));u=t/D;f=face_at(h);shotcam(c,(lr(.10,.04,u),-.92,1.30),(.015,.2,1.15),t,45,f,.7,lr(-1,1,u),78)
     return up,D
 def white_tex():
     f=MY+'white.png'
@@ -113,7 +115,7 @@ def E():  # fourteen folds: as tall as you
         h.expr({'shock':.8*sm((H-.4)/.6)*(1-k),'smile':.8*k},eyebrows_up=.4,mouth_open=.10);h.apply();u=t/D;r=sm(t/1.5);shotcam(c,(lr(-.15,.10,u),lr(-3.8,-4.0,r),lr(.90,1.15,r)),(-.03,-.95,lr(.86,.95,r)),t,51,(0,-.95,1.2),.9+1.5*math.exp(-d*10),lr(-2,1,u),79)
     return up,D
 def F():  # seventeen: taller than a house
-    sky(40,-142,sun=3.6);y=street(90);hy=y+6;z=.10;house((0,hy,0));house((-15,hy,0),0,(.55,.42,.28),(.16,.08,.06),(.06,.12,.20),flip=-1);house((15.5,hy,0),0,(.30,.38,.42),flip=-1);box(90,6,z,soil(),(0,y+3,z/2),bev=0);lawn(-9,9,y,hy,z,150,(0,y,9),skip=(-2.28,-.92,y,hy));box(1.3,6,.05,bricks('path',(.40,.36,.31),(.50,.45,.39),(.20,.20,.18),.42,.21,.012,.9,.5,.012,'Object'),(-1.6,y+3,z+.0),bev=.01);treeline(hy+22);tree((-6.6,y+2,0),6.5,2.2,seed=1);tree((8.6,y+2.2,0),6,2.1,seed=4);hedge((3.5,hy-.7,z),3.3)
+    sky(40,-142,sun=3.6);y=street(90);hy=y+6;z=.10;house((0,hy,0));house((-15,hy,0),0,(.55,.42,.28),(.16,.08,.06),(.06,.12,.20),flip=-1);house((15.5,hy,0),0,(.30,.38,.42),flip=-1,garage=False);box(90,6,z,soil(),(0,y+3,z/2),bev=0);lawn(-9,9,y,hy,z,150,(0,y,9),skip=(-2.28,-.92,y,hy));box(1.3,6,.05,bricks('path',(.40,.36,.31),(.50,.45,.39),(.20,.20,.18),.42,.21,.012,.9,.5,.012,'Object'),(-1.6,y+3,z+.0),bev=.01);treeline(hy+22);tree((-6.6,y+2,0),6.5,2.2,seed=1);tree((8.6,y+2.2,0),6,2.1,seed=4);hedge((3.5,hy-.7,z),3.3)
     lines(.09);G=ream(2.3,1.8,1,(1.55,y+2.2,z),14);h=make('guy');h.rig.location=(-.75,y-.4,.14);h.rig.rotation_euler=(0,0,rad(205));C=Counter([14,15,16,17],(-.2,1.2,0),-8,1.05);c=cam((0,-1,1.4),(0,.3,1.1),40,2,9);D=3.05;S=[.12,.55,.98]
     def up(t):
         i=sum(t>=q for q in S);d=t-S[i-1] if i else 9;q=lambda n:1.64*2**n;H=lr(q(max(0,i-1)),q(i),1-(1-cl(d/.28))**3) if i else q(0);G.scale=(1+.03*math.exp(-d*7),1,H);C.show(i,d);h.reset();h.stand();k=sm((H-1.6)/8);h.head(-30*k,0,-14);h.spine(-5*k,0,0);h.apply();u=t/D;r=sm(t/1.6);shotcam(c,(lr(-1.0,-2.2,r),lr(-3.4,-9.6,r),lr(1.3,1.6,r)),(lr(.3,.35,r),y+2,lr(1.7,6.0,r)),t,lr(50,62,r),(0,y,3),1.0+2.5*math.exp(-d*8),lr(-2,1,u),80)
@@ -159,8 +161,8 @@ def I():  # thirty folds: space
 def J():  # one thin sheet
     room();h=make('guy');h.rig.location=(0,.64,-.42);o=note(white_tex(),.21,.297,bend=.004,n=30);m=o.data.materials[0];b=m.node_tree.nodes['Principled BSDF'];b.inputs['Transmission Weight'].default_value=0;b.inputs['Subsurface Weight'].default_value=.0;c=cam((0,-1,1.4),(0,.3,1.1),40,.5,2.6);D=3.75
     def up(t):
-        k=sm((t-1.45)/.8);h.reset();sit(h);h.spine(9,0,0);h.head(4,0,-10*k);h.look(2,lr(0,-5,k));w=V((-.055,.045,1.115));q=lr(0,86,k);hold(h,'R',w+V((-.040,.085,-.04)),pole=(-1,.4,-.7),fingers=(.45,-.80,.36),palm=(.60,.30,-.45));h.curl('R',34,30);hold(h,'L',(.24,.18,DZ+.05),pole=(1,.5,-.5),fingers=(-.8,-.6,-.05),palm=(0,0,-1));h.curl('L',18,10)
-        o.rotation_euler=(rad(86),0,rad(q));o.location=w+V((.095*math.cos(rad(q))+.012,.095*math.sin(rad(q))-.075-.10*k*0,.055));h.expr({'calm':1,'smile':.3*k},eyebrows_up=.4*k,eye_closure=blink(t,1.2,2.8));h.apply();u=t/D;f=face_at(h);shotcam(c,(lr(.06,-.03,u),lr(-.82,-.62,u),1.22),(.02,.2,1.16),t,44,V((0,-.03,1.17)).lerp(f,.15),.6,lr(-2,1,u),85)
+        k=sm((t-1.45)/.8);h.reset();sit(h);h.spine(9,0,0);h.head(4,0,10*k);h.look(2,lr(0,5,k));hold(h,'R',V((-.005,.03,.895)),pole=(-1,.4,-.7),fingers=(.10,-.15,1),palm=(.25,-1,-.1));h.curl('R',26,36,each=(34,64,74,80));hold(h,'L',(.24,.18,DZ+.05),pole=(1,.5,-.5),fingers=(-.8,-.6,-.05),palm=(0,0,-1));h.curl('L',18,10)
+        h.expr({'calm':1,'smile':.3*k},eyebrows_up=.4*k,eye_closure=blink(t,1.2,2.8));h.apply();P,A_,B_=pinch(h);o.rotation_euler=(rad(90),0,rad(lr(0,86,k)));g=rad(lr(0,86,k));o.location=B_-V((-math.sin(g),math.cos(g),0))*.019+V((0,0,.128));u=t/D;f=face_at(h);shotcam(c,(lr(.06,-.03,u),lr(-.82,-.62,u),1.22),(.02,.2,1.16),t,44,V((0,-.03,1.17)).lerp(f,.15),.6,lr(-2,1,u),85)
     return up,D
 # ---- to the Moon and past it
 def K1():
@@ -179,7 +181,7 @@ def Lsun():
 def M1():
     room();h=make('guy');h.rig.location=(0,.64,-.42);chair((0,.80,0));lines(.0015);A=ream(.052,.037,.020,(0,0,0),18);c=cam((0,-1,1.4),(0,.3,1.1),40,.6,2.4);D=1.95
     def up(t):
-        h.reset();sit(h);k=sm((t-.85)/.35);h.spine(10-3*k,0,0);h.head(lr(9,2,k),lr(-5,9,k),lr(4,0,k));h.look(lr(8,0,k),0);p=V((-.05,-.01,1.07+.012*math.sin(t*3)));A.location=p;A.rotation_euler=(rad(20),rad(12*math.sin(t*2.5)),rad(18+30*t));hold(h,'R',p+V((-.055,.115,-.035)),pole=(-1,.4,-.7),fingers=(.42,-.88,.20),palm=(.35,.12,.9));h.curl('R',26,22,2);q=V((.20,.16,DZ+.06)).lerp(V((.105,.35,1.345)),k);hold(h,'L',q,pole=(1,.1,-.6),fingers=V((-.7,-.7,0)).lerp(V((-.55,.15,.8)),k),palm=V((0,0,-1)).lerp(V((-.8,.1,-.5)),k));h.curl('L',lr(16,46,k),16);h.expr({'confused':1.0},mouth_open=.03,eye_closure=blink(t,.6));h.apply();u=t/D;f=face_at(h);shotcam(c,(lr(-.08,.05,u),lr(-.86,-.78,u),1.27),(.02,.25,1.17),t,43,V(p).lerp(f,k),.6,lr(1,-1,u),89)
+        h.reset();sit(h);k=sm((t-.85)/.35);h.spine(10-3*k,0,0);h.head(lr(9,2,k),lr(-5,9,k),lr(4,0,k));h.look(lr(8,0,k),0);p=V((-.05,-.01,1.07+.012*math.sin(t*3)));A.location=p;A.rotation_euler=(rad(5),rad(4),rad(18+4*math.sin(t*2)));hold(h,'R',p+V((-.034,.082,-.036)),pole=(-1,.4,-.7),fingers=(.36,-.92,.10),palm=(.12,.12,.98));h.curl('R',12,12,2);q=V((.20,.16,DZ+.06)).lerp(V((.105,.35,1.345)),k);hold(h,'L',q,pole=(1,.1,-.6),fingers=V((-.7,-.7,0)).lerp(V((-.55,.15,.8)),k),palm=V((0,0,-1)).lerp(V((-.8,.1,-.5)),k));h.curl('L',lr(16,46,k),16);h.expr({'confused':1.0},mouth_open=.03,eye_closure=blink(t,.6));h.apply();u=t/D;f=face_at(h);shotcam(c,(lr(-.08,.05,u),lr(-.86,-.78,u),1.27),(.02,.25,1.17),t,43,V(p).lerp(f,k),.6,lr(1,-1,u),89)
     return up,D
 def M2():  # the sheet runs out
     world((.45,.52,.62),.2);box(3,2,.05,wood((.24,.12,.055),(.12,.055,.025),1,.30),(0,0,-.025));lines(.0024);F=Fold(.42,.594,.0008,(0,0,0),0,'h');dash=[];area((-.6,-.5,.9),(0,0,0),.3,9,(1,.90,.74));area((.6,.4,.6),(0,0,0),.3,6,(.62,.80,1));ln=plain((.62,.05,.035),.5)

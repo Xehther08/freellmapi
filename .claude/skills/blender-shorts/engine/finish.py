@@ -8,10 +8,11 @@ from render import cuts, good
 J = json.load(open(W + '/timing.json')); C = J['CAP']; SH = cuts(); w, h = 1080, 1920; FT = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 66)
 yy, xx = np.mgrid[0:h, 0:w]; vg = (1 - .26 * np.clip(((xx / w - .5) ** 2 * 2.2 + (yy / h - .5) ** 2 * 1.5), 0, 1))[..., None].astype(np.float32)
 def fit(s): L = FT.getlength(s); return FT if L <= 960 else FT.font_variant(size=int(66 * 958 / L))   # a caption a little too wide is drawn a little smaller
+CY = json.load(open(F + '/capy.json')) if os.path.exists(F + '/capy.json') else {}   # caption text -> height in px, for a caption that would cover something important (normal 1500)
 def cap(t):
     s = next((c[2] for c in C if c[0] <= t < c[1]), ''); im = Image.new('RGBA', (w, h))
     if s:
-        k = Image.new('L', (w, h)); ImageDraw.Draw(k).text((w / 2, 1500), s, font=fit(s), fill=255, anchor='mm', stroke_width=5); b = k.filter(ImageFilter.GaussianBlur(7)); im = Image.composite(Image.new('RGBA', (w, h), (0, 0, 0, 205)), im, b.point(lambda v: min(255, v * 2))); ImageDraw.Draw(im).text((w / 2, 1500), s, font=fit(s), fill=(255, 255, 255, 255), anchor='mm', stroke_width=3, stroke_fill=(12, 12, 14, 235))
+        k = Image.new('L', (w, h)); ImageDraw.Draw(k).text((w / 2, CY.get(s, 1500)), s, font=fit(s), fill=255, anchor='mm', stroke_width=5); b = k.filter(ImageFilter.GaussianBlur(7)); im = Image.composite(Image.new('RGBA', (w, h), (0, 0, 0, 205)), im, b.point(lambda v: min(255, v * 2))); ImageDraw.Draw(im).text((w / 2, CY.get(s, 1500)), s, font=fit(s), fill=(255, 255, 255, 255), anchor='mm', stroke_width=3, stroke_fill=(12, 12, 14, 235))
     return im
 def go(i):
     n, a, _, o = next(s for s in SH if s[1] <= i < s[2]); im = Image.open(f'{W}/fr/{n}_{i - a + o:04d}.png').convert('RGB').resize((w, h), Image.LANCZOS); x = np.asarray(im).astype(np.float32) * vg; rn = np.random.default_rng(i)
