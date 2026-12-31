@@ -64,8 +64,10 @@ def C3():  # the sky goes dark
     def up(t):
         k=sm((t-.1)/1.5);a_.set(t);p(t,t*.33,1,-.15*k,.15);e.location=(-1.6+.9*t,11.5-.7*t,0);bg.inputs[1].default_value=lr(1.6,.42,k);l.data.energy=lr(2.6,.40,k);sm_.scale=[lr(1,.45,k)]*3;shotcam(c,(.3,-9+.4*t,1.6),(.2,11,5.2),t,58,e.location+V((0,0,3)),.8,0,7)
     return up,D
+def settle(S_,ms,z):  # rest a scan on the ground: its lowest point ends at height z
+    bpy.context.view_layer.update();S_.location.z+=z-min((o.matrix_world@v.co).z for o in (ms if isinstance(ms,(list,tuple)) else [ms]) for v in o.data.vertices);return S_.location.z
 def C4():  # and cold
-    world((.20,.25,.34),.62);sun((-.7,-.4,.55),1.1,(.70,.82,1),6);land.grid(-60,60,-6,140,120,160,lambda X,Y:.10*land.pnoise(X*.6,Y*.6)+.35*land.pnoise(X*.12,Y*.12)*np.clip((Y-3)/6,0,1)-.02,land.ground((.55,.60,.68),(.62,.67,.75),1.2,.02,.6));S_,ms=scan('trex',1.25);S_.location=(.02,.55,-.13);S_.rotation_euler=(rad(-5),rad(-5),rad(24));[conifer((x,y,0),h,i,land.leafmat((.05,.05,.05),(.10,.10,.10)),260) for i,(x,y,h) in enumerate(((-7,16,14),(5,20,16),(11,28,17),(-14,30,16)))];s=Fall(1500,(-3,3),(-3,9),(0,4.5),.0085,(.85,.88,.92),.9,1,.18);area((-1.8,-1.4,2.2),(0,.5,.4),1.2,46,(.85,.92,1));area((2.0,1.8,1.4),(0,.5,.4),1,40,(.5,.68,1));rn=np.random.default_rng(3);c=cam_((0,-2.6,.8),(0,.6,.4),42,3);D=2.0
+    world((.20,.25,.34),.62);sun((-.7,-.4,.55),1.1,(.70,.82,1),6);land.grid(-60,60,-6,140,120,160,lambda X,Y:.10*land.pnoise(X*.6,Y*.6)+.35*land.pnoise(X*.12,Y*.12)*np.clip((Y-3)/6,0,1)-.02,land.ground((.55,.60,.68),(.62,.67,.75),1.2,.02,.6));S_,ms=scan('trex',1.25);S_.location=(.02,.55,-.13);S_.rotation_euler=(rad(-5),rad(-5),rad(24));settle(S_,ms,-.20);[conifer((x,y,0),h,i,land.leafmat((.05,.05,.05),(.10,.10,.10)),260) for i,(x,y,h) in enumerate(((-7,16,14),(5,20,16),(11,28,17),(-14,30,16)))];s=Fall(1500,(-3,3),(-3,9),(0,4.5),.0085,(.85,.88,.92),.9,1,.18);area((-1.8,-1.4,2.2),(0,.5,.4),1.2,46,(.85,.92,1));area((2.0,1.8,1.4),(0,.5,.4),1,40,(.5,.68,1));rn=np.random.default_rng(3);c=cam_((0,-2.6,.8),(0,.6,.4),42,3);D=2.0
     def up(t): s.set(t);shotcam(c,(-.5+.22*t,-2.35+.18*t,.62),(.02,.6,.50),t,46,(0,.3,.4),.7,0,8)
     return up,D
 def D1():  # three of four species gone
@@ -166,7 +168,7 @@ def J1():  # out into the light
     def up(t): k=sm((t-.15)/1.3);w=min(1,8*k*(1-k));e.location=(-.012*k,.12-.25*k,0);e.rotation_euler=(0,0,rad(-20*k));p(t,t*2.6*(k<.999),w,14*math.sin(t*2)*k,-14*k+3*math.sin(t*14)*k,0,0);shotcam(c,(-.10+.02*t,-.56+.03*t,.085),(.0,-.05,.062),t,38,V(e.location)+V((0,-.05,.035)),.18,0,24)
     return up,D
 def J2():  # the giants were gone
-    land.daysky(26,-155,.14,3.2,.6,col=(1,.84,.62));plain_(8,8000,3.4,(.9,16),.16,w=.0045);S_,ms=scan('trex',1.25);S_.location=(.02,.85,-.04);S_.rotation_euler=(rad(3),0,rad(34));e,p=quad('shrew',1.3);p(0,0,0);e.scale=[1.35]*3;e.rotation_euler=(0,0,rad(-150));area((-1.2,-1.2,1.3),(0,.4,.3),.7,26,(1,.88,.68));[land.tree((x,y,0),h,i,leaves=3000) for i,(x,y,h) in enumerate(((-7,20,6),(6,24,7),(13,30,8)))];c=cam_((0,-.8,.16),(0,.6,.34),46,1,7);D=2.0
+    land.daysky(26,-155,.14,3.2,.6,col=(1,.84,.62));plain_(8,8000,3.4,(.9,16),.16,w=.0045);S_,ms=scan('trex',1.25);S_.location=(.02,.85,-.04);S_.rotation_euler=(rad(3),0,rad(34));settle(S_,ms,-.09);e,p=quad('shrew',1.3);p(0,0,0);e.scale=[1.35]*3;e.rotation_euler=(0,0,rad(-150));area((-1.2,-1.2,1.3),(0,.4,.3),.7,26,(1,.88,.68));[land.tree((x,y,0),h,i,leaves=3000) for i,(x,y,h) in enumerate(((-7,20,6),(6,24,7),(13,30,8)))];c=cam_((0,-.8,.16),(0,.6,.34),46,1,7);D=2.0
     def up(t): p(t,.0,0,10*math.sin(t*2.1),-16+3*math.sin(t*12));e.location=(-.075,.02,0);shotcam(c,(-.08+.05*t,-.72-.10*t,.13+.03*t),(.0,.8,.33),t,52,(-.06,.05+.30*sm((t-.7)/.6),.05),.3,0,25)
     return up,D
 def K1():  # no elephants
