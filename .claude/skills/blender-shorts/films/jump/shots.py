@@ -322,7 +322,7 @@ class Seis:  # drum recorder with a pen; amp(t) in metres
             q=np.linspace(t-2.9,t,4200);ph=(.5-(t-q)*spd/(2*math.pi*s.R)-off+off)%1;v=((.5-(t-q)*spd/(2*math.pi*s.R)+off)%1)*H;X=(x_+.5+fn(q)/s.w)*W
             for d_ in(-2,-1,0,1,2):
                 for e_ in(-1,0,1): A[(v.astype(int)+e_)%H,np.clip(X.astype(int)+d_,0,W-1),:3]=(.05,.06,.16) if x_!=x0 else (.55,.03,.02)
-        o_=s.im;s.im=bpy.data.images.new('seis',W,H);s.im.pixels.foreach_set(A.ravel());s.im.update();s.nd.image=s.im;bpy.data.images.remove(o_);s.d.rotation_euler=(-off*2*math.pi,0,0);px=x0*s.w+float(amp(np.array([t]))[0]);s.pen.location=(px,.07-s.R-.003,.16);s.pen.rotation_euler=(0,0,0);s.st.location.x=px*.15+x0*s.w
+        o_=s.im;s.im=bpy.data.images.new('seis',W,H);s.im.pixels.foreach_set(A.ravel());s.im.update();s.nd.image=s.im;bpy.data.images.remove(o_);s.d.rotation_euler=(-off*2*math.pi,0,0);px=x0*s.w+float(amp(np.array([t]))[0]);s.pen.location=(px,.07-s.R-.003,.16);s.st.location.x=px*.15+x0*s.w;s.pen.rotation_euler=(0,0,math.asin(max(-.9,min(.9,(s.st.location.x-px)/.13))))
 def L():  # barely wiggled
     s=Seis();amp=lambda q:.0035*np.sin(q*38)*np.sin(q*5.1)*np.exp(-((q-1.1)/.5)**2)+.0006*np.sin(q*60);h=make('doc');h.rig.location=(.05,.62,-.92);h.rig.rotation_euler=(0,0,0);c=cam((0,-1,1.4),(0,.3,1.1),40,.5,2.8);D=2.4
     def up(t):
@@ -338,7 +338,7 @@ def M2():  # the ground shakes
     gl=N_.thinglass() if hasattr(N_,'thinglass') else plain((.8,.85,.85),.05);cup=lathe([(0,.002),(.030,.002),(.034,.008),(.039,.105),(.0375,.105),(.0325,.010),(0,.006)],gl,(0,0,0),96);wm=plain((.55,.75,.80),.03);wm.node_tree.nodes['Principled BSDF'].inputs['Transmission Weight'].default_value=.95;wm.node_tree.nodes['Principled BSDF'].inputs['IOR'].default_value=1.33;N=40;v=[];F=[]
     for i in range(N+1):
         for k in range(72): v.append((.0365*i/N*math.cos(k*rad(5)),.0365*i/N*math.sin(k*rad(5)),.080))
-    F=[(i*72+k,i*72+(k+1)%72,(i+1)*72+(k+1)%72,(i+1)*72+k) for i in range(N) for k in range(72)];me=bpy.data.meshes.new('ws');me.from_pydata(v,[],F);ws=obj(me,wm,smooth=True);wb=lathe([(0,.0066),(.0322,.0106),(.0366,.080)],wm,n=96);G=par([cup,ws,wb],empty((-.03,-.12,0)));base=np.array(v);rr=np.hypot(base[:,0],base[:,1]);P=packed(-3.4,3.4,.55,6,.60,2);C=Crowd(P,0,5);c=cam((0,-1,1.4),(0,.3,1.1),40,.4,4.0);c.data.clip_start=.01;area((-.8,-1.0,.8),(0,0,.05),.4,9,(1,.93,.84));D=2.05;T0=[.42,1.24]
+    F=[(i*72+k,i*72+(k+1)%72,(i+1)*72+(k+1)%72,(i+1)*72+k) for i in range(N) for k in range(72)];me=bpy.data.meshes.new('ws');me.from_pydata(v,[],F);ws=obj(me,wm,smooth=True);wb=lathe([(0,.0066),(.0322,.0106),(.0366,.080)],wm,n=96);G=par([cup,ws,wb],empty((-.03,-.12,0)));base=np.array(v);rr=np.hypot(base[:,0],base[:,1]);P=packed(-3.4,3.4,.55,6,.60,2);P[:,0]-=P[np.argmin(np.hypot(P[:,0],P[:,1]-P[:,1].min())),0];C=Crowd(P,0,5);c=cam((0,-1,1.4),(0,.3,1.1),40,.4,4.0);c.data.clip_start=.01;area((-.8,-1.0,.8),(0,0,.05),.4,9,(1,.93,.84));D=2.05;T0=[.42,1.24]
     def up(t):
         p,z=jump((t+.44)%.82,.34,.22,.24);C(p,z);h=0;a=0
         for q in T0+[-.40]:
@@ -375,19 +375,20 @@ def O():  # the planet does not mind
     def up(t): e.rotation_euler=SP_.face(-20-9*t,18);u=t/D;shotcam(c,(lr(-.9,.7,u),lr(-4.6,-5.4,u),lr(.8,.5,u)),(0,0,lr(.0,.12,u)),t,41,None,0,lr(-5,3,u),161)
     return up,D
 # ---- the way home
-def jam(nx=6,ny=46,seed=2,close=None):  # rows of standing cars; close = the hero car
-    sky(26,-128,sun=3.6,clouds=.55,col=(1,.86,.66));box(3000,3000,.1,LD.ground((.10,.115,.045),(.15,.14,.07),.8,.02,.95),(0,0,-.08),bev=0);W=3.5;box(nx*W+3,1600,.1,asphalt(),(0,380,-.045),bev=0);ln=plain((.72,.71,.66),.7);X=[(i-(nx-1)/2)*W for i in range(nx)]
-    cu=instances(np.array([((i-nx/2)*W,-30+j*12,.008) for i in range(1,nx) for j in range(120)]),np.tile([1.,0,0,0],(120*(nx-1),1)),stash(box(.13,3.2,.006,ln,bev=0)));[box(.14,1600,.012,ln,(s*nx*W/2,380,.004),bev=0) for s in(-1,1)];CL=[(.50,.022,.012),(.70,.70,.68),(.03,.035,.04),(.04,.10,.28),(.30,.31,.33),(.62,.42,.05),(.05,.20,.13)];K=[];r=np.random.default_rng(seed)
+def jam(nx=6,ny=46,seed=2,close=None,far=0):  # rows of standing cars; close = the hero car
+    sky(26,-128,sun=3.6,clouds=.55,col=(1,.86,.66));G_=24000 if far else 3000;L_=9000 if far else 1600;Y_=L_/2-420;box(G_,G_,.1,LD.ground((.10,.115,.045),(.15,.14,.07),.8,.02,.95),(0,0,-.08),bev=0);W=3.5;box(nx*W+3,L_,.1,asphalt(),(0,Y_,-.045),bev=0);ln=plain((.72,.71,.66),.7);X=[(i-(nx-1)/2)*W for i in range(nx)]
+    cu=instances(np.array([((i-nx/2)*W,-30+j*12,.008) for i in range(1,nx) for j in range(120)]),np.tile([1.,0,0,0],(120*(nx-1),1)),stash(box(.13,3.2,.006,ln,bev=0)));[box(.14,L_,.012,ln,(s*nx*W/2,Y_,.004),bev=0) for s in(-1,1)];CL=[(.50,.022,.012),(.70,.70,.68),(.03,.035,.04),(.04,.10,.28),(.30,.31,.33),(.62,.42,.05),(.05,.20,.13)];K=[];r=np.random.default_rng(seed)
     for i,c in enumerate(CL):
         e,D_=N_.autocar(c,'JAM %02d'%(i+1),0,0,(0,0,0),1);bpy.context.view_layer.update();co=bpy.data.collections.new('car%d'%i)  # the wheels hang below their own empties
-        for o in [e]+list(e.children_recursive):
-            for k in o.users_collection: k.objects.unlink(o)
+        for o,w in [(o,o.matrix_world.copy()) for o in e.children_recursive if o.type!='EMPTY']:  # every part on its own, already in place: copies of parented parts lose their place
+            o.parent=None;o.matrix_parent_inverse.identity();o.matrix_world=w
+            for k in list(o.users_collection): k.objects.unlink(o)
             co.objects.link(o)
         K.append(co)
     P=np.array([(x+r.normal(0,.12),j*6.1+r.uniform(-.7,.7)+(i%2)*2.4,0) for j in range(ny) for i,x in enumerate(X)]);k=r.integers(len(CL),size=len(P))
     if close is not None: k[close[0]]=close[1]
     for i,co in enumerate(K): ix=np.nonzero(k==i)[0];o=cinst(len(ix),co);setpts(o,P[ix],yaw(r.normal(0,.018,len(ix))),np.ones(len(ix)))
-    [tube([(s*(nx*W/2+1.0),y,.72) for y in(-60,1100)],.09,plain((.5,.5,.52),.35,1)) for s in(-1,1)];treeline(330,-300,300,14,2);return P
+    [tube([(s*(nx*W/2+1.0),y,.72) for y in(-60,8000 if far else 1100)],.09,plain((.5,.5,.52),.35,1)) for s in(-1,1)];[treeline(330,a,b,14,2) for a,b in(((-300,-26),(26,300)) if far else ((-300,300),))];return P
 def P1():
     P=jam();c=cam((0,-1,1.4),(0,.3,1.1),40,6,9);c.data.clip_end=4000;D=1.95
     def up(t): u=sm(t/D);shotcam(c,(lr(-3.6,-1.0,u),lr(-9.5,-13,u),lr(1.5,6.6,u)),(lr(-.5,0,u),14,lr(1.0,1.4,u)),t,50,(0,-2,1),1.0,lr(-2,0,u),162)
@@ -399,7 +400,7 @@ def P2():  # stuck
         u=t/D;f=face_at(h);shotcam(c,(K.x-lr(.55,.40,u),K.y-lr(2.5,2.2,u),1.62),(K.x+.18,K.y+.2,1.38),t,44,f,.9,lr(-1,1,u),163)
     return up,D
 def P3():  # all the way to the horizon
-    P=jam(8,150,3);c=cam((0,-1,1.4),(0,.3,1.1),40,8,16);c.data.clip_end=6000;D=2.6
+    P=jam(8,1300,3,far=1);c=cam((0,-1,1.4),(0,.3,1.1),40,8,16);c.data.clip_end=16000;D=2.6
     def up(t): u=sm(t/D);shotcam(c,(lr(-6,-1.0,u),lr(-14,-22,u),lr(7.5,30,u)),(0,lr(28,72,u),lr(.5,0,u)),t,lr(50,54,u),None,.8,lr(-2,1,u),164)
     return up,D
 FN=dict(A1=A1,A2=A2,B1=B1,C1=C1,C2=C2,C3=C3,D1=D1,D2=D2,D3=D3,E1=E1,E2=E2,E3=E3,E4=E4,E5=E5,F1=F1,F2=F2,G=G,H1=H1,H2=H2,I1=I1,I2=I2,J=J,K1=K1,K2=K2,L=L,M1=M1,M2=M2,N1=N1,N2=N2,N3=N3,O=O,P1=P1,P2=P2,P3=P3)
